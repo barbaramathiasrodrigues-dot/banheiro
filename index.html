@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚿 POP Banheiro Pronto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 50%, #fef3c7 100%);
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    .progress-bar {
+      transition: width 0.4s ease-in-out;
+    }
+  </style>
+</head>
+<body class="p-4 md:p-8 font-sans text-slate-800">
+
+  <div x-data="popApp()" class="max-w-2xl mx-auto space-y-6">
+
+    <!-- HEADER & BARRA DE PROGRESSO -->
+    <header class="glass rounded-2xl p-6 shadow-sm border border-white/60">
+      <div class="flex items-center justify-between mb-3">
+        <h1 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+          🚿 Banheiro Pronto
+        </h1>
+        <span class="text-sm font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700" x-text="percent + '%'"></span>
+      </div>
+      
+      <!-- Barra de Progresso em Tempo Real -->
+      <div class="w-full bg-slate-200/80 rounded-full h-3 overflow-hidden p-0.5">
+        <div class="bg-gradient-to-r from-teal-400 to-emerald-500 h-full rounded-full progress-bar" :style="'width: ' + percent + '%'"></div>
+      </div>
+
+      <!-- Banner de Conclusão -->
+      <div x-show="percent === 100" class="mt-4 p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-center text-sm font-medium animate-bounce">
+        ✨ Banheiro 100% pronto para um banho relaxante!
+      </div>
+    </header>
+
+    <!-- FASES DO PROCESSO -->
+    <template x-for="(fase, fIndex) in fases" :key="fIndex">
+      <div class="glass rounded-2xl p-5 shadow-sm space-y-3 transition-all duration-300">
+        
+        <!-- Cabeçalho da Fase -->
+        <div class="flex justify-between items-center cursor-pointer" @click="fase.open = !fase.open">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-600" x-text="'Fase ' + (fIndex + 1)"></span>
+            <h2 class="text-lg font-bold text-slate-700" x-text="fase.titulo"></h2>
+          </div>
+          <span class="text-slate-400 text-sm" x-text="fase.open ? '▲' : '▼'"></span>
+        </div>
+
+        <!-- Porquê Estratégico (O ganho de paz) -->
+        <p class="text-xs text-slate-500 bg-white/50 p-2 rounded-lg italic border border-slate-100" x-text="'🎯 Por quê: ' + fase.porque"></p>
+
+        <!-- Lista de Checkboxes (Micro-passos) -->
+        <div x-show="fase.open" class="space-y-2 pt-2">
+          <template x-for="(item, iIndex) in fase.itens" :key="iIndex">
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white/60 hover:bg-white/90 cursor-pointer border border-transparent hover:border-slate-200 transition-all">
+              <input type="checkbox" x-model="item.done" class="w-5 h-5 rounded border-slate-300 text-teal-600 focus:ring-teal-500 transition">
+              <span :class="item.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium'" class="text-sm" x-text="item.texto"></span>
+            </label>
+          </template>
+        </div>
+
+      </div>
+    </template>
+
+    <!-- BOTÃO DE RESET (Para zerar o estado rapidamente) -->
+    <div class="text-center pt-4">
+      <button @click="reset()" class="text-xs text-slate-400 hover:text-slate-600 underline">
+        🔄 Zerar checklist para o próximo uso
+      </button>
+    </div>
+
+  </div>
+
+  <!-- LÓGICA DO APP (AlpineJS) -->
+  <script>
+    function popApp() {
+      return {
+        fases: [
+          {
+            titulo: 'Remover Gargalos',
+            porque: 'Desobstruir a entrada para eliminar a sensação imediata de poluição visual.',
+            open: true,
+            itens: [
+              { texto: 'Esvaziar baldes, bacias ou recipientes que estejam impedindo o uso', done: false },
+              { texto: 'Retirar lixo, se estiver cheio', done: false },
+              { texto: 'Tirar roupas ou objetos que não pertencem ao banheiro', done: false }
+            ]
+          },
+          {
+            titulo: 'Piso Livre',
+            porque: 'Garantir passagem segura sem o incômodo tátil de molhar os pés ou tropeçar.',
+            open: true,
+            itens: [
+              { texto: 'Deixar o chão transitável', done: false },
+              { texto: 'Secar água acumulada, se necessário', done: false }
+            ]
+          },
+          {
+            titulo: 'Superfícies',
+            porque: 'Manter áreas de contato prontas para uso sem ter que limpar na hora do banho.',
+            open: true,
+            itens: [
+              { texto: 'Pia utilizável', done: false },
+              { texto: 'Vaso utilizável', done: false },
+              { texto: 'Box pronto para entrar', done: false }
+            ]
+          },
+          {
+            titulo: 'Reposição Rápida',
+            porque: 'Garantir que você não precise sair molhada procurando itens essenciais.',
+            open: true,
+            itens: [
+              { texto: 'Papel higiênico no suporte', done: false },
+              { texto: 'Toalha limpa a posto', done: false },
+              { texto: 'Sabonete disponível', done: false },
+              { texto: 'Tapete no lugar (se fizer parte da rotina)', done: false }
+            ]
+          }
+        ],
+        get percent() {
+          let total = 0;
+          let done = 0;
+          this.fases.forEach(f => {
+            f.itens.forEach(i => {
+              total++;
+              if (i.done) done++;
+            });
+          });
+          return total === 0 ? 0 : Math.round((done / total) * 100);
+        },
+        reset() {
+          this.fases.forEach(f => f.itens.forEach(i => i.done = false));
+        }
+      }
+    }
+  </script>
+</body>
+</html>
